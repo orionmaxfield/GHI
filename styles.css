@@ -208,3 +208,13 @@ footer .fine { margin-top: 1.8rem; color: #A8B8A6; font-size: 0.85rem; }
 }
 .contact-form button { justify-self: start; margin-top: 1.2rem; border: 0; cursor: pointer; font: inherit; }
 .contact-form .hp { position: absolute; left: -9999px; }
+
+/* Skip link: visually hidden until it receives keyboard focus */
+.skip-link {
+  position: absolute; left: 0; top: 0;
+  transform: translateY(-200%);
+  background: var(--pine); color: var(--paper);
+  padding: 0.6rem 1rem; border-radius: 0 0 6px 0;
+  text-decoration: none; z-index: 100;
+}
+.skip-link:focus { transform: none; }
