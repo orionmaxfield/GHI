@@ -13,7 +13,7 @@ Each proposed title is under 60 characters and leads with a phrase a parent or c
 | individuals.html | For individuals — Gender Harmony Institute | Gender Identity Therapist Matching, at Your Pace — GHI | gender identity therapist |
 | detransition.html | Detransition support — Gender Harmony Institute | Detransition Support & Therapist Matching — GHI | detransition support therapist |
 | advocates.html | For friends & advocates — Gender Harmony Institute | Supporting Someone Transitioning, Different Values — GHI | how to support someone transitioning when you have different values |
-| therapists.html | For therapists — Gender Harmony Institute | Therapist Referral Network for Gender Distress — Join GHI | therapist referral network gender dysphoria (clinician) |
+| therapists.html | Therapist Referral Network for Gender Distress — Join GHI | Therapist Referral Network for Gender Distress — Join GHI | therapist referral network gender dysphoria (clinician) |
 | about.html | About — Gender Harmony Institute | About GHI: a Nonprofit Gender Dysphoria Referral Service | nonprofit gender dysphoria referral service |
 | how-it-works.html | How It Works: Free Intake, Then a Therapist Match — GHI | How It Works: Free Intake, Then a Therapist Match — GHI | how does therapist matching work (new page, Dec 2026) |
 | faq.html | FAQ — Gender Harmony Institute | Gender Dysphoria Therapy FAQ: Cost, Timing, Matching — GHI | gender dysphoria therapy cost / how long |

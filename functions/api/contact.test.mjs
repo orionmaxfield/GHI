@@ -181,3 +181,92 @@ test("unreadable body: 400", async () => {
   assert.equal(res.status, 400);
   assert.equal(calls.length, 0);
 });
+
+// ---------------------------------------------------------------- therapist form (therapists.html)
+function therapistSubmission(overrides = {}) {
+  const body = new URLSearchParams({
+    form_type: "therapist",
+    source_page: "/therapists",
+    name: "Dana R. Clinician",
+    email: "dana@example.com",
+    practice: "Cottonwood Counseling",
+    license_type: "LMFT",
+    states: "Utah, Idaho",
+    format: "Telehealth",
+    about: "ACT and family systems; I see a lot of parents who arrive braced for an argument.",
+    consult_list: "yes",
+    network_note: "yes",
+    _honey: "",
+    _ts: String(Date.now() - 5000),
+    ...overrides,
+  });
+  body.append("works_with", "Teens");
+  body.append("works_with", "Families");
+  return body;
+}
+
+test("therapist form: [GHI-THERAPIST] notification + therapist auto-reply with the consult line, then 303", async () => {
+  const res = await onRequestPost({ request: request(therapistSubmission()), env: ENV });
+  assert.equal(res.status, 303);
+  assert.equal(res.headers.get("Location"), "https://preview.example.pages.dev/thanks");
+  assert.equal(calls.length, 2);
+
+  const [reply, notify] = calls.map((c) => c.json);
+  assert.deepEqual(reply.to, ["dana@example.com"]);
+  assert.equal(reply.subject, "Re: joining the Gender Harmony Institute network");
+  assert.match(reply.text, /^Hi Dana,/);
+  assert.match(reply.text, /second Thursday of each month at 12:00 PM Mountain/);
+  assert.match(reply.text, /never charge you or the family/);
+
+  assert.deepEqual(notify.to, ["intake@example.org"]);
+  assert.equal(notify.reply_to, "dana@example.com");
+  assert.equal(notify.subject, "[GHI-THERAPIST] New therapist inquiry: Utah, Idaho / LMFT");
+  assert.match(notify.text, /Practice: +Cottonwood Counseling/);
+  assert.match(notify.text, /Works with: +Teens, Families/);
+  assert.match(notify.text, /Consult list: +yes/);
+  const json = JSON.parse(notify.text.match(/```json\n([\s\S]*?)\n```/)[1]);
+  assert.equal(json.form_type, "therapist");
+  assert.equal(json.source_page, "/therapists");
+  assert.equal(json.license_type, "LMFT");
+  assert.equal(json.works_with, "Teens, Families");
+  assert.equal(json.source, "website-form");
+  assert.ok(!("message" in json));
+
+  const allLogs = logged.join("\n");
+  assert.ok(!allLogs.includes("dana@example.com") && !allLogs.includes("Cottonwood"));
+});
+
+test("therapist form: consult line is left out when the box is not ticked; 'about' is optional", async () => {
+  await onRequestPost({ request: request(therapistSubmission({ consult_list: "", about: "" })), env: ENV });
+  assert.equal(calls.length, 2);
+  assert.doesNotMatch(calls[0].json.text, /case consultation/);
+  assert.match(calls[1].json.text, /How they work:\n\(blank\)/);
+});
+
+test("therapist form: missing license type or states is a 400, no email sent", async () => {
+  let res = await onRequestPost({ request: request(therapistSubmission({ license_type: "" })), env: ENV });
+  assert.equal(res.status, 400);
+  assert.match(await res.text(), /license type is required/);
+  res = await onRequestPost({ request: request(therapistSubmission({ states: "  " })), env: ENV });
+  assert.equal(res.status, 400);
+  assert.equal(calls.length, 0);
+});
+
+test("therapist form without RESEND_API_KEY: forwards to FormSubmit with a therapist subject", async () => {
+  const res = await onRequestPost({ request: request(therapistSubmission()), env: {} });
+  assert.equal(res.status, 303);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].init.headers.Referer, "https://preview.example.pages.dev/therapists");
+  assert.equal(calls[0].form._subject, "New therapist inquiry from the GHI website");
+  assert.equal(calls[0].form.license_type, "LMFT");
+  assert.equal(calls[0].form.works_with, "Teens, Families");
+  assert.ok(!("message" in calls[0].form));
+});
+
+test("intake form keeps its shape: form_type absent means intake, source_page is carried in the JSON", async () => {
+  await onRequestPost({ request: request(submission({ source_page: "/contact" })), env: ENV });
+  const json = JSON.parse(calls[1].json.text.match(/```json\n([\s\S]*?)\n```/)[1]);
+  assert.equal(json.form_type, "intake");
+  assert.equal(json.source_page, "/contact");
+  assert.equal(calls[1].json.subject, "[GHI-INTAKE] New inquiry: Utah / My child");
+});

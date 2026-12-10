@@ -1,8 +1,11 @@
 // POST /api/contact  (Cloudflare Pages Function)
 //
-// Receives the contact.html form, drops bots, then either
-//   - with RESEND_API_KEY set:  (a) emails the intake auto-reply to the inquirer,
-//                               (b) emails a "[GHI-INTAKE]" notification to NOTIFY_TO,
+// Receives the contact.html form (form_type absent or "intake") or the therapists.html
+// "Join the network" form (hidden form_type=therapist), drops bots, then either
+//   - with RESEND_API_KEY set:  (a) emails the auto-reply to the inquirer (intake-reply.js,
+//                                   or therapist-reply.js for the therapist form),
+//                               (b) emails a "[GHI-INTAKE]" (or "[GHI-THERAPIST]") notification
+//                                   to NOTIFY_TO,
 //                               (c) 303-redirects to /thanks; or
 //   - without RESEND_API_KEY:   forwards the submission to FormSubmit (the pre-Dec-2026
 //                               delivery path) and 303-redirects to /thanks.
@@ -24,6 +27,7 @@
 // It stops a runaway script or a double-click storm; it is not a security boundary.
 
 import { subject as replySubject, render as renderReply } from "../templates/intake-reply.js";
+import { subject as therapistSubject, render as renderTherapistReply } from "../templates/therapist-reply.js";
 
 const FROM = "Gender Harmony Institute <info@genderharmony.institute>";
 const REPLY_TO = "info@genderharmony.institute";
@@ -37,6 +41,11 @@ const MAX_PER_WINDOW = 5;
 const MAX_TRACKED_IPS = 1000;
 
 const LIMITS = { name: 200, email: 254, support_for: 100, state: 100, message: 10000 };
+// The therapist form (therapists.html). works_with is a checkbox group, joined with ", ".
+const THERAPIST_LIMITS = { name: 200, email: 254, practice: 200, license_type: 100, states: 300,
+  works_with: 200, format: 50, about: 5000, consult_list: 10, network_note: 10 };
+const SOURCE_PAGE_MAX = 200; // optional hidden field on both forms: which page the form was on
+const FORM_TYPES = { intake: "intake", therapist: "therapist" };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // ---------------------------------------------------------------- rate limit
@@ -90,21 +99,36 @@ function clean(form, key) {
   return typeof v === "string" ? v.replace(/\r\n?/g, "\n").trim() : "";
 }
 
+function cleanAll(form, key) {
+  return form.getAll(key).filter((v) => typeof v === "string").map((v) => v.trim()).filter(Boolean).join(", ");
+}
+
+/** "intake" unless the form said form_type=therapist. */
+export function formType(form) {
+  return clean(form, "form_type") === FORM_TYPES.therapist ? FORM_TYPES.therapist : FORM_TYPES.intake;
+}
+
 /** Returns { fields } or { error: "..." } or { bot: true }. */
 export function validate(form, now = Date.now()) {
   if (clean(form, "_honey")) return { bot: "honeypot" };
   const ts = Number(clean(form, "_ts"));
   if (!Number.isFinite(ts) || ts <= 0 || now - ts < MIN_FORM_AGE_MS) return { bot: "timestamp" };
 
+  const type = formType(form);
+  const limits = type === FORM_TYPES.therapist ? THERAPIST_LIMITS : LIMITS;
   const fields = {};
-  for (const key of Object.keys(LIMITS)) {
-    fields[key] = clean(form, key);
-    if (fields[key].length > LIMITS[key]) return { error: `${key} is too long` };
+  for (const key of Object.keys(limits)) {
+    fields[key] = key === "works_with" ? cleanAll(form, key) : clean(form, key);
+    if (fields[key].length > limits[key]) return { error: `${key} is too long` };
   }
   if (!fields.name) return { error: "name is required" };
-  if (!fields.message) return { error: "message is required" };
   if (!EMAIL_RE.test(fields.email)) return { error: "email address does not look valid" };
-  return { fields };
+  if (type === FORM_TYPES.therapist) {
+    if (!fields.license_type) return { error: "license type is required" };
+    if (!fields.states) return { error: "the state(s) you are licensed in are required" };
+  } else if (!fields.message) return { error: "message is required" };
+  const source_page = clean(form, "source_page").slice(0, SOURCE_PAGE_MAX);
+  return { fields, type, source_page };
 }
 
 // ---------------------------------------------------------------- delivery
@@ -117,12 +141,35 @@ async function resendSend(apiKey, message) {
   return res.status;
 }
 
-export function notificationSubject(fields) {
+export function notificationSubject(fields, type = FORM_TYPES.intake) {
+  if (type === FORM_TYPES.therapist) {
+    return `[GHI-THERAPIST] New therapist inquiry: ${fields.states || "(no state)"} / ${fields.license_type || "(no license type)"}`;
+  }
   return `[GHI-INTAKE] New inquiry: ${fields.state || "(no state)"} / ${fields.support_for || "(not said)"}`;
 }
 
-export function notificationBody(fields, meta) {
-  const human = [
+export function notificationBody(fields, meta, type = FORM_TYPES.intake) {
+  const or = (v, alt = "(not said)") => v || alt;
+  const human = type === FORM_TYPES.therapist ? [
+    "New therapist inquiry from the website 'Join the network' form.",
+    "",
+    `Name:          ${fields.name}`,
+    `Email:         ${fields.email}`,
+    `Practice:      ${or(fields.practice)}`,
+    `License type:  ${or(fields.license_type)}`,
+    `States:        ${or(fields.states)}`,
+    `Works with:    ${or(fields.works_with)}`,
+    `Format:        ${or(fields.format)}`,
+    `Consult list:  ${fields.consult_list ? "yes" : "no"}`,
+    `Network note:  ${fields.network_note ? "yes" : "no"}`,
+    `Received:      ${meta.received_at}`,
+    `Auto-reply:    ${meta.auto_reply}`,
+    "",
+    "How they work:",
+    or(fields.about, "(blank)"),
+    "",
+    "Reply to this email to reach the therapist directly.",
+  ] : [
     "New inquiry from the website contact form.",
     "",
     `Name:         ${fields.name}`,
@@ -136,18 +183,21 @@ export function notificationBody(fields, meta) {
     fields.message,
     "",
     "Reply to this email to reach the inquirer directly.",
+  ];
+  human.push(
     "",
     "--- machine-readable ---",
     "```json",
     JSON.stringify({ ...fields, ...meta }, null, 2),
     "```",
     "",
-  ];
+  );
   return human.join("\n");
 }
 
-async function deliverViaResend(apiKey, notifyTo, fields) {
+async function deliverViaResend(apiKey, notifyTo, fields, type, source_page) {
   const received_at = new Date().toISOString();
+  const therapist = type === FORM_TYPES.therapist;
 
   let replyStatus;
   try {
@@ -155,8 +205,8 @@ async function deliverViaResend(apiKey, notifyTo, fields) {
       from: FROM,
       to: [fields.email],
       reply_to: REPLY_TO,
-      subject: replySubject,
-      text: renderReply(fields.name),
+      subject: therapist ? therapistSubject : replySubject,
+      text: therapist ? renderTherapistReply(fields.name, { consult: Boolean(fields.consult_list) }) : renderReply(fields.name),
     });
   } catch {
     replyStatus = 0;
@@ -168,6 +218,8 @@ async function deliverViaResend(apiKey, notifyTo, fields) {
     received_at,
     auto_reply: replyOk ? "sent" : `FAILED (status ${replyStatus})`,
     source: "website-form",
+    form_type: type,
+    source_page: source_page || "",
     schema: 1,
   };
   let notifyStatus;
@@ -176,8 +228,8 @@ async function deliverViaResend(apiKey, notifyTo, fields) {
       from: FROM,
       to: [notifyTo],
       reply_to: fields.email,
-      subject: notificationSubject(fields),
-      text: notificationBody(fields, meta),
+      subject: notificationSubject(fields, type),
+      text: notificationBody(fields, meta, type),
     });
   } catch {
     notifyStatus = 0;
@@ -187,16 +239,13 @@ async function deliverViaResend(apiKey, notifyTo, fields) {
 }
 
 /** The pre-Dec-2026 path: same fields FormSubmit received from the browser form. */
-async function deliverViaFormSubmit(fields, request) {
+async function deliverViaFormSubmit(fields, request, type = FORM_TYPES.intake) {
+  const therapist = type === FORM_TYPES.therapist;
   const body = new URLSearchParams({
-    _subject: "New inquiry from the GHI website",
+    _subject: therapist ? "New therapist inquiry from the GHI website" : "New inquiry from the GHI website",
     _template: "table",
     _honey: "",
-    name: fields.name,
-    email: fields.email,
-    support_for: fields.support_for,
-    state: fields.state,
-    message: fields.message,
+    ...fields,
   });
   const origin = new URL(request.url).origin;
   let status;
@@ -207,7 +256,7 @@ async function deliverViaFormSubmit(fields, request) {
         "Content-Type": "application/x-www-form-urlencoded",
         Accept: "application/json",
         Origin: origin,
-        Referer: `${origin}/contact`,
+        Referer: `${origin}/${therapist ? "therapists" : "contact"}`,
       },
       body,
     });
@@ -245,17 +294,17 @@ export async function onRequestPost(context) {
     console.log("[contact] rejected:", checked.error);
     return problem(400, "Please check the form", `Something is missing or doesn't look right: ${checked.error}. Please go back and try again.`);
   }
-  const { fields } = checked;
+  const { fields, type, source_page } = checked;
 
   const apiKey = env?.RESEND_API_KEY;
   if (apiKey) {
-    const delivered = await deliverViaResend(apiKey, env.NOTIFY_TO || DEFAULT_NOTIFY_TO, fields);
+    const delivered = await deliverViaResend(apiKey, env.NOTIFY_TO || DEFAULT_NOTIFY_TO, fields, type, source_page);
     if (delivered) return redirectToThanks(request);
     console.log("[contact] resend notification failed; falling back to formsubmit");
   } else {
     console.log("[contact] RESEND_API_KEY not set; using formsubmit");
   }
 
-  if (await deliverViaFormSubmit(fields, request)) return redirectToThanks(request);
+  if (await deliverViaFormSubmit(fields, request, type)) return redirectToThanks(request);
   return problem(502, "We couldn't send your message", "Something went wrong on our end and your message was not delivered. Please email us directly and we'll pick it up from there.");
 }

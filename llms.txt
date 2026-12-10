@@ -23,7 +23,7 @@ Site: https://genderharmony.institute/
 - For individuals: https://genderharmony.institute/individuals — Therapy matching for people exploring gender and identity at their own pace. People under 18 are spoken with alongside a parent or guardian first.
 - Detransition: https://genderharmony.institute/detransition — Support and therapist matching for people who are detransitioning, treated as its own situation with its own kind of care.
 - Friends and advocates: https://genderharmony.institute/advocates — Guidance for friends, siblings, and extended family who want to stay close to someone transitioning while holding different values.
-- For therapists: https://genderharmony.institute/therapists — An invitation to licensed therapists to join GHI's referral network. Clinicians stay independent, set their own fees, and practice under their own license.
+- For therapists: https://genderharmony.institute/therapists — An invitation to licensed therapists to join GHI's referral network, with a form. Clinicians stay independent, set their own fees, and practice under their own license. Explains what a referral looks like (a family writes in, GHI talks with them, emails a fitting clinician and asks if they have room, then connects the two and steps back; GHI never charges either side) and the monthly case consultation for clinicians (second Thursday, 12:00 PM Mountain, by video).
 - About: https://genderharmony.institute/about — Why GHI exists, what it is, and what "harmony" means: harmony with yourself, within your family, and with your future.
 - How it works: https://genderharmony.institute/how-it-works — The whole process on one page: tell us a little (form or email), a free fifteen-minute conversation with the intake coordinator, then a search of the network for an independent licensed therapist in your state; what happens after the form, timing, cost, privacy, and what GHI is not.
 - FAQ: https://genderharmony.institute/faq — Honest answers on how the process works, political neutrality, parent coaching, timelines, cost, out-of-state matching, conversion therapy, and crisis.
@@ -36,6 +36,6 @@ Site: https://genderharmony.institute/
 
 - Email info@genderharmony.institute, or use the form at https://genderharmony.institute/contact.
 - GHI replies by email to set up a free fifteen-minute conversation with its intake coordinator. Helpful to include: who the support is for, roughly their age, and your state. No forms, no gatekeeping.
-- Therapists interested in the network: email with license type, state(s), and a little about how you work.
+- Therapists interested in the network: use the form at https://genderharmony.institute/therapists, or email with license type, state(s), and a little about how you work.
 - Please do not send medical records or detailed health history.
 - All inquiries, including privacy requests, are handled by email at info@genderharmony.institute.

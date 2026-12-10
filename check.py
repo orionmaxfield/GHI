@@ -10,8 +10,10 @@ under 60 characters; and a small accessibility pass: html lang, one h1, a skip l
 <main id="main">, every <img> has alt, every inline <svg> is aria-hidden or labelled, every
 link has text, every visible form field has a <label for>.
 Intake: the contact form posts to /api/contact (or, after a rollback, to FormSubmit), carries the
-_honey and _ts bot fields, and the Pages Function + its reply template exist; if node is on PATH
-the function's node:test suite must pass too.
+_honey and _ts bot fields, and the Pages Function + its reply template exist; the therapists.html
+"Join the network" form posts to the same function with hidden form_type=therapist and all the
+fields contact.js reads; if node is on PATH the function's node:test suite must pass too.
+Every button (.btn, .nav-cta) points at a page, never at mailto:.
 Run: python3 check.py  (exit 1 on problems)."""
 import glob, html, json, os, re, shutil, subprocess, sys
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -75,10 +77,11 @@ for page in PAGES:
     for tag, inner in re.findall(r"(<a\b[^>]*>)(.*?)</a>", h, re.S):
         if not text_of(inner) and not attr(tag, "aria-label"): fail(page, f"link without text: {tag[:60]}")
     label_for = set(re.findall(r'<label for="([^"]+)"', h))
+    wrapped = "".join(re.findall(r"<label\b[^>]*>(.*?)</label>", h, re.S))  # inputs nested inside a <label>
     for tag in re.findall(r"<(?:input|select|textarea)\b[^>]*>", h):
         if attr(tag, "type") == "hidden" or attr(tag, "aria-hidden") == "true": continue
         fid = attr(tag, "id")
-        if not ((fid and fid in label_for) or attr(tag, "aria-label") or attr(tag, "aria-labelledby")):
+        if not ((fid and fid in label_for) or tag in wrapped or attr(tag, "aria-label") or attr(tag, "aria-labelledby")):
             fail(page, f"form field without label: {tag[:60]}")
 
 # --- FAQPage JSON-LD mirrors the visible Q&A word for word, on every page that carries one ---
@@ -145,6 +148,17 @@ else:
         if "getElementById('form-ts')" not in contact: fail("contact.html", "script that stamps _ts missing")
         for f in ("functions/api/contact.js", "functions/templates/intake-reply.js", "functions/api/contact.test.mjs", "docs/INTAKE-SETUP.md"):
             if not os.path.isfile(f): fail(f, "missing")
+therapists = open("therapists.html", encoding="utf-8").read()
+tform = re.search(r'<form class="contact-form"[^>]*>(.*?)</form>', therapists, re.S)
+if not tform: fail("therapists.html", "join-the-network form not found")
+else:
+    if attr(tform.group(0).split(">", 1)[0] + ">", "action") != "/api/contact": fail("therapists.html", "form must post to /api/contact")
+    if not re.search(r'<input type="hidden" name="form_type" value="therapist">', tform.group(1)): fail("therapists.html", "hidden form_type=therapist missing")
+    for field in ("name", "email", "license_type", "states", "works_with", "format", "about", "consult_list", "network_note", "_honey", "_ts"):
+        if not re.search(rf'<(?:input|select|textarea)\b[^>]*\sname="{field}"', tform.group(1)):
+            fail("therapists.html", f"form field {field} missing (functions/api/contact.js expects it)")
+    if "getElementById('form-ts')" not in therapists: fail("therapists.html", "script that stamps _ts missing")
+    if not os.path.isfile("functions/templates/therapist-reply.js"): fail("functions/templates/therapist-reply.js", "missing")
 node_tests = "skipped (node not on PATH)"
 if shutil.which("node") and os.path.isfile("functions/api/contact.test.mjs"):
     r = subprocess.run(["node", "--test", "functions/"], capture_output=True, text=True)
