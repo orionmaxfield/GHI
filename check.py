@@ -66,13 +66,13 @@ for page in PAGES:
     for tag in re.findall(r'<a class="(?:btn|nav-cta)[^"]*"[^>]*>', h):
         if (attr(tag, "href") or "").startswith("mailto:"): fail(page, f"button points at mailto: {tag[:70]}")
     if page != "index.html" and "index.html" in h: fail(page, "links to index.html (use /)")
-    if page.startswith("resources/"):
+    if page.startswith("resources/") and page != "resources/index.html":
         lds = [json.loads(b) for b in blocks]
         if not any(d.get("@type") == "Article" and d.get("datePublished") and d.get("headline") for d in lds): fail(page, "article without Article JSON-LD")
         if 'class="help-box"' not in h: fail(page, "article without the 'How GHI can help' box")
         if 'href="tel:988"' not in h: fail(page, "article without the 988 line")
         slug = page[len("resources/"):-len(".html")]
-        hub = open("resources.html", encoding="utf-8").read()
+        hub = open("resources/index.html", encoding="utf-8").read()
         if f'href="/resources/{slug}"' not in hub: fail("resources.html", f"hub does not link /resources/{slug}")
         for other in PAGES:
             if other != page and f'href="/resources/{slug}"' in open(other, encoding="utf-8").read(): break

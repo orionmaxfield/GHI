@@ -7,6 +7,7 @@
   --pine-deep: #23453A;
   --moss: #E3EBE1;
   --honey: #B9863B;
+  --honey-ink: #8F6424; /* honey darkened for text and focus rings: 4.8:1 on paper, 4.3:1 on moss */
   --dusk: #74919F;
   --rule: #C9D4C7;
   --max: 1060px;
@@ -48,7 +49,7 @@ li { margin-bottom: 0.5em; }
 a { color: var(--pine); text-underline-offset: 3px; }
 a:hover { color: var(--pine-deep); }
 a:focus-visible, button:focus-visible {
-  outline: 3px solid var(--honey);
+  outline: 3px solid var(--honey-ink);
   outline-offset: 2px;
   border-radius: 2px;
 }
@@ -81,7 +82,7 @@ nav.primary a[aria-current="page"] {
 .nav-cta {
   font-size: 0.95rem;
   background: var(--pine); color: var(--paper) !important;
-  text-decoration: none; padding: 0.45rem 0.95rem; border-radius: 6px;
+  text-decoration: none; padding: 0.6rem 1rem; border-radius: 6px; display: inline-block;
 }
 .nav-cta:hover { background: var(--pine-deep); }
 
@@ -122,7 +123,7 @@ ol.steps li::before {
   content: counter(step);
   position: absolute; left: 0; top: 1.05rem;
   font-family: "Newsreader", Georgia, serif;
-  font-size: 1.5rem; color: var(--honey);
+  font-size: 1.5rem; color: var(--honey-ink);
   width: 2.2rem; text-align: left;
 }
 ol.steps strong { display: block; font-size: 1.08rem; }
@@ -204,7 +205,7 @@ footer .fine { margin-top: 1.8rem; color: #A8B8A6; font-size: 0.85rem; }
   padding: 0.6rem 0.75rem; width: 100%;
 }
 .contact-form input:focus, .contact-form select:focus, .contact-form textarea:focus {
-  outline: 3px solid var(--honey); outline-offset: 1px; border-color: var(--pine);
+  outline: 3px solid var(--honey-ink); outline-offset: 1px; border-color: var(--pine);
 }
 .contact-form button { justify-self: start; margin-top: 1.2rem; border: 0; cursor: pointer; font: inherit; }
 .contact-form .hp { position: absolute; left: -9999px; }
@@ -222,8 +223,8 @@ footer .fine { margin-top: 1.8rem; color: #A8B8A6; font-size: 0.85rem; }
 /* ---- Redesign (Dec 2026) ---- */
 
 /* Tap targets: nav links are at least 44px tall on touch screens */
-nav.primary a { padding: 0.55rem 0.1rem; display: inline-block; }
-footer nav a { padding: 0.35rem 0; display: inline-block; }
+nav.primary a { padding: 0.65rem 0.1rem; display: inline-block; }
+footer nav a { padding: 0.6rem 0; display: inline-block; }
 footer nav { gap: 0 1.1rem; }
 
 /* Hero: crisis line under the buttons */
@@ -239,7 +240,7 @@ footer nav { gap: 0 1.1rem; }
 .trust li { margin: 0; }
 
 /* Search-phrase H2 directly under the hero: smaller than a section heading */
-.h2-lede { font-size: clamp(1.2rem, 2.4vw, 1.5rem); max-width: 62ch; font-weight: 500; }
+.h2-lede { font-size: clamp(1.2rem, 2.4vw, 1.5rem); max-width: 62ch; font-weight: 500; margin-bottom: 1.2rem; }
 
 /* Light button on a deep band */
 .btn.light { background: var(--paper); color: var(--pine-deep); }
@@ -251,7 +252,7 @@ footer .foot-main { flex: 1 1 24rem; min-width: 0; }
 footer .foot-contact { margin-bottom: 1rem; }
 footer .foot-head { margin: 1.3rem 0 0.2rem; font-weight: 600; color: #DDE6DC; }
 footer nav.articles { flex-direction: column; gap: 0.1rem; }
-footer nav.articles a { padding: 0.3rem 0; }
+footer nav.articles a { padding: 0.6rem 0; }
 
 /* Question-and-answer blocks shown open (mirrored by FAQPage JSON-LD) */
 .qa { border-top: 1px solid var(--rule); padding: 1.1rem 0 0.4rem; max-width: var(--prose); }
@@ -295,3 +296,4 @@ footer nav.articles a { padding: 0.3rem 0; }
   .btn { padding: 0.75rem 1.2rem; }
   .site-header .wrap { gap: 0.6rem 1rem; }
 }
+.paths a, .article-list a { display: inline-block; padding: 0.45rem 0 0.35rem; }
