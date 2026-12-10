@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Checks every *.html page in this folder: exactly one <title>, one meta description,
-one canonical (404.html is the exception: it must be noindex and have no canonical),
+one canonical (404.html is the exception: it must be noindex and have no canonical), Organization JSON-LD,
+WebSite JSON-LD on the home page, BreadcrumbList on every other indexable page, Article JSON-LD on articles,
 og:title/og:description/og:url present, every JSON-LD block parses, and every canonical
 is listed in sitemap.xml (except noindex pages).
 Also: faq.html carries a FAQPage JSON-LD whose questions and answers match the page text
 word for word; llms.txt exists and names every sitemap URL plus the contact email;
-docs/TITLE-PROPOSALS.md lists every page's live title exactly and keeps each proposed title
-under 60 characters; and a small accessibility pass: html lang, one h1, a skip link to
+docs/TITLE-PROPOSALS.md lists every page's live title exactly (the Current column is what the
+branch serves) and keeps each proposed title under 60 characters; and a small accessibility pass: html lang, one h1, a skip link to
 <main id="main">, every <img> has alt, every inline <svg> is aria-hidden or labelled, every
 link has text, every visible form field has a <label for>.
 Intake: the contact form posts to /api/contact (or, after a rollback, to FormSubmit), carries the
@@ -53,6 +54,8 @@ for page in PAGES:
     if not re.search(r'<meta name="twitter:card" content="[^"]+"', head): fail(page, "twitter:card missing")
     blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', h, re.S)
     if not blocks: fail(page, "no JSON-LD block")
+    if page == "index.html" and not any('"WebSite"' in x for x in blocks): fail(page, "home page without WebSite JSON-LD")
+    if page != "index.html" and not noindex and not any('"BreadcrumbList"' in x for x in blocks): fail(page, "indexable page without BreadcrumbList JSON-LD")
     for b in blocks:
         try: json.loads(b)
         except ValueError as e: fail(page, f"invalid JSON-LD: {e}")

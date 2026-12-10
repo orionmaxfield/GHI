@@ -18,7 +18,7 @@ Site: https://genderharmony.institute/
 
 ## Pages
 
-- Home: https://genderharmony.institute/ — Who GHI is for, how matching works in three steps (email, a free fifteen-minute conversation, careful coordination), and what GHI is and isn't.
+- Home: https://genderharmony.institute/ — Who GHI is for, how matching works in three steps (tell us a little by form or email, a free fifteen-minute conversation, a search of the network for a licensed therapist in your state), trust facts (nonprofit, nationwide telehealth, free intake and matching, independent licensed clinicians), and what GHI is and isn't.
 - For parents: https://genderharmony.institute/parents — Support for parents of children questioning their gender or experiencing gender dysphoria: therapist matching, parent coaching, and a free fifteen-minute conversation.
 - For individuals: https://genderharmony.institute/individuals — Therapy matching for people exploring gender and identity at their own pace. People under 18 are spoken with alongside a parent or guardian first.
 - Detransition: https://genderharmony.institute/detransition — Support and therapist matching for people who are detransitioning, treated as its own situation with its own kind of care.
@@ -39,7 +39,7 @@ Site: https://genderharmony.institute/
 ## Contact
 
 - Email info@genderharmony.institute, or use the form at https://genderharmony.institute/contact.
-- GHI replies by email to set up a free fifteen-minute conversation with its intake coordinator. Helpful to include: who the support is for, roughly their age, and your state. No forms, no gatekeeping.
+- GHI replies by email to set up a free fifteen-minute conversation with its intake coordinator. Helpful to include: who the support is for, roughly their age, and your state. No gatekeeping; the form is short and optional (email works too).
 - Therapists interested in the network: use the form at https://genderharmony.institute/therapists, or email with license type, state(s), and a little about how you work.
 - Please do not send medical records or detailed health history.
 - All inquiries, including privacy requests, are handled by email at info@genderharmony.institute.
