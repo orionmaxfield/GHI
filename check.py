@@ -81,20 +81,27 @@ for page in PAGES:
         if not ((fid and fid in label_for) or attr(tag, "aria-label") or attr(tag, "aria-labelledby")):
             fail(page, f"form field without label: {tag[:60]}")
 
-# --- FAQPage JSON-LD mirrors the visible FAQ word for word ---
-faq = open("faq.html", encoding="utf-8").read()
-pairs = [(text_of(q), text_of(a)) for q, a in
-         re.findall(r"<details>\s*<summary>(.*?)</summary>\s*<p>(.*?)</p>\s*</details>", faq, re.S)]
-faq_blocks = [json.loads(b) for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', faq, re.S)
-              if '"FAQPage"' in b]
-if len(faq_blocks) != 1: fail("faq.html", f"{len(faq_blocks)} FAQPage JSON-LD blocks (want 1)")
-else:
+# --- FAQPage JSON-LD mirrors the visible Q&A word for word, on every page that carries one ---
+QA_RE = re.compile(r"<details(?: open)?>\s*<summary>(.*?)</summary>\s*<p>(.*?)</p>\s*</details>"
+                   r'|<div class="qa">\s*<h[23]>(.*?)</h[23]>\s*<p>(.*?)</p>\s*</div>', re.S)
+faq_pages = 0; pairs = []
+for page in PAGES:
+    h = open(page, encoding="utf-8").read()
+    faq_blocks = [json.loads(b) for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', h, re.S)
+                  if '"FAQPage"' in b]
+    page_pairs = [(text_of(m.group(1) or m.group(3)), text_of(m.group(2) or m.group(4))) for m in QA_RE.finditer(h)]
+    if page == "faq.html":
+        pairs = page_pairs
+        if len(faq_blocks) != 1: fail(page, f"{len(faq_blocks)} FAQPage JSON-LD blocks (want 1)")
+        if not page_pairs: fail(page, "no <details><summary>/<p> pairs found on page")
+    if not faq_blocks: continue
+    if len(faq_blocks) > 1: fail(page, f"{len(faq_blocks)} FAQPage JSON-LD blocks (want at most 1)")
+    faq_pages += 1
     ld_pairs = [(q.get("name"), q.get("acceptedAnswer", {}).get("text")) for q in faq_blocks[0].get("mainEntity", [])]
-    if not pairs: fail("faq.html", "no <details><summary>/<p> pairs found on page")
-    if ld_pairs != pairs:
-        fail("faq.html", f"FAQPage JSON-LD does not match page text ({len(ld_pairs)} vs {len(pairs)} Q/A)")
-        for i, (a, b) in enumerate(zip(ld_pairs, pairs)):
-            if a != b: print(f"   mismatch at Q{i+1}: {a[0]!r}")
+    if ld_pairs != page_pairs:
+        fail(page, f"FAQPage JSON-LD does not match page text ({len(ld_pairs)} vs {len(page_pairs)} Q/A)")
+        for i, (a, b) in enumerate(zip(ld_pairs, page_pairs)):
+            if a != b: print(f"   mismatch at Q{i+1}: {a[0]!r} / {b[0]!r}")
 
 # --- llms.txt ---
 if not os.path.isfile("llms.txt"): fail("llms.txt", "missing")
@@ -146,6 +153,6 @@ if shutil.which("node") and os.path.isfile("functions/api/contact.test.mjs"):
         fail("functions/", "node --test failed:\n" + r.stdout[-1500:] + r.stderr[-1500:])
     node_tests = f"{m.group(1) if m else '?'} passed"
 
-print(f"{len(PAGES)} pages checked, {len(pairs)} FAQ Q/A pairs verified, "
+print(f"{len(PAGES)} pages checked, {len(pairs)} FAQ Q/A pairs verified, {faq_pages} FAQPage pages, "
       f"{len(live_titles)} title proposals checked, intake tests {node_tests}, {problems} problem(s)")
 sys.exit(1 if problems else 0)
