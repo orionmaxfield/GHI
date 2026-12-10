@@ -25,7 +25,12 @@ def attr(tag, name):
     m = re.search(rf'\s{name}="([^"]*)"', tag); return m.group(1) if m else None
 
 live_titles = {}
-for page in sorted(glob.glob("*.html")):
+PAGES = sorted(glob.glob("*.html") + glob.glob("resources/*.html"))
+def resolves(url, page):  # a local href: a file, a clean URL (file + .html), or a directory index
+    path = url.lstrip("/") if url.startswith("/") else os.path.normpath(os.path.join(os.path.dirname(page), url))
+    if path in ("", "."): path = "index.html"
+    return any(os.path.isfile(c) for c in (path, path + ".html", os.path.join(path, "index.html")))
+for page in PAGES:
     h = open(page, encoding="utf-8").read()
     head = h.split("</head>", 1)[0]
     titles = re.findall(r"<title>(.*?)</title>", head, re.S)
@@ -51,7 +56,11 @@ for page in sorted(glob.glob("*.html")):
         except ValueError as e: fail(page, f"invalid JSON-LD: {e}")
     for url in re.findall(r'(?:href|src)="([^"#?]+)"', h):
         if re.match(r"^(https?:|mailto:|tel:|data:|//)", url) or not url: continue
-        if not os.path.isfile(url.lstrip("/")): fail(page, f"broken local link {url}")
+        if not resolves(url, page): fail(page, f"broken local link {url}")
+    # the primary call to action is the contact form, never a mailto button (plain mailto links are fine)
+    for tag in re.findall(r'<a class="(?:btn|nav-cta)[^"]*"[^>]*>', h):
+        if (attr(tag, "href") or "").startswith("mailto:"): fail(page, f"button points at mailto: {tag[:70]}")
+    if page != "index.html" and "index.html" in h: fail(page, "links to index.html (use /)")
 
     # --- accessibility ---
     if not re.search(r'<html[^>]*\slang="[a-zA-Z-]+"', h): fail(page, "<html> has no lang")
@@ -137,6 +146,6 @@ if shutil.which("node") and os.path.isfile("functions/api/contact.test.mjs"):
         fail("functions/", "node --test failed:\n" + r.stdout[-1500:] + r.stderr[-1500:])
     node_tests = f"{m.group(1) if m else '?'} passed"
 
-print(f"{len(glob.glob('*.html'))} pages checked, {len(pairs)} FAQ Q/A pairs verified, "
+print(f"{len(PAGES)} pages checked, {len(pairs)} FAQ Q/A pairs verified, "
       f"{len(live_titles)} title proposals checked, intake tests {node_tests}, {problems} problem(s)")
 sys.exit(1 if problems else 0)

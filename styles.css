@@ -218,3 +218,80 @@ footer .fine { margin-top: 1.8rem; color: #A8B8A6; font-size: 0.85rem; }
   text-decoration: none; z-index: 100;
 }
 .skip-link:focus { transform: none; }
+
+/* ---- Redesign (Dec 2026) ---- */
+
+/* Tap targets: nav links are at least 44px tall on touch screens */
+nav.primary a { padding: 0.55rem 0.1rem; display: inline-block; }
+footer nav a { padding: 0.35rem 0; display: inline-block; }
+footer nav { gap: 0 1.1rem; }
+
+/* Hero: crisis line under the buttons */
+.hero .crisis-line { margin-top: 1rem; }
+
+/* Trust strip: one quiet line of things a stranger can check */
+.trust { padding: 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.trust ul {
+  list-style: none; padding: 0.85rem 0; margin: 0; max-width: none;
+  display: flex; flex-wrap: wrap; gap: 0.35rem 2rem;
+  font-size: 0.92rem; color: #4E5F5A;
+}
+.trust li { margin: 0; }
+
+/* Search-phrase H2 directly under the hero: smaller than a section heading */
+.h2-lede { font-size: clamp(1.2rem, 2.4vw, 1.5rem); max-width: 62ch; font-weight: 500; }
+
+/* Light button on a deep band */
+.btn.light { background: var(--paper); color: var(--pine-deep); }
+.btn.light:hover { background: var(--moss); color: var(--pine-deep); }
+section.deep p { color: #E6EEE4; }
+
+/* Footer: contact block, link columns, articles */
+footer .foot-main { flex: 1 1 24rem; min-width: 0; }
+footer .foot-contact { margin-bottom: 1rem; }
+footer .foot-head { margin: 1.3rem 0 0.2rem; font-weight: 600; color: #DDE6DC; }
+footer nav.articles { flex-direction: column; gap: 0.1rem; }
+footer nav.articles a { padding: 0.3rem 0; }
+
+/* Question-and-answer blocks shown open (mirrored by FAQPage JSON-LD) */
+.qa { border-top: 1px solid var(--rule); padding: 1.1rem 0 0.4rem; max-width: var(--prose); }
+.qa:last-of-type { border-bottom: 1px solid var(--rule); padding-bottom: 1rem; }
+.qa h2, .qa h3 { font-size: 1.25rem; margin-bottom: 0.4em; }
+
+/* Articles */
+.article { max-width: 38rem; }
+.article .byline { font-size: 0.92rem; color: #4E5F5A; margin-bottom: 1.8rem; }
+.article h2 { font-size: 1.45rem; margin-top: 1.8rem; }
+.article h3 { font-size: 1.15rem; margin-top: 1.4rem; }
+.article p, .article ul, .article ol { max-width: 38rem; }
+.article .sources { font-size: 0.9rem; color: #4E5F5A; border-top: 1px solid var(--rule); padding-top: 1rem; margin-top: 2rem; }
+.article .sources ul { padding-left: 1.1em; }
+.help-box {
+  background: var(--moss); border-left: 3px solid var(--pine);
+  padding: 1.2rem 1.3rem 1rem; margin-top: 2.4rem; max-width: 38rem; border-radius: 0 6px 6px 0;
+}
+.help-box h2 { font-size: 1.3rem; margin-top: 0; }
+.help-box .btn-row { margin-top: 0.9rem; }
+.article-list { list-style: none; padding: 0; margin: 0; max-width: var(--prose); }
+.article-list li { border-top: 1px solid var(--rule); padding: 1.05rem 0; margin: 0; }
+.article-list li:last-child { border-bottom: 1px solid var(--rule); }
+.article-list a { font-family: "Newsreader", Georgia, serif; font-size: 1.2rem; text-decoration: none; }
+.article-list p { margin: 0.25rem 0 0; font-size: 0.95rem; }
+.article-list .date { font-size: 0.85rem; color: #4E5F5A; }
+.breadcrumb { font-size: 0.9rem; margin: 0 0 1.2rem; }
+.breadcrumb a { text-decoration: none; }
+
+/* Forms: checkbox and radio groups */
+.contact-form fieldset { border: 0; padding: 0; margin: 0.8rem 0 0; display: grid; gap: 0.2rem; }
+.contact-form legend { font-weight: 600; padding: 0; margin-bottom: 0.3rem; }
+.contact-form .choice { display: flex; align-items: center; gap: 0.6rem; font-weight: 400; margin: 0; min-height: 44px; }
+.contact-form .choice input { width: 1.25rem; height: 1.25rem; margin: 0; flex: 0 0 auto; }
+.contact-form .choice.consent { align-items: flex-start; padding-top: 0.4rem; }
+.contact-form .choice.consent input { margin-top: 0.2rem; }
+
+/* Phones */
+@media (max-width: 640px) {
+  .trust ul { gap: 0.2rem 1.2rem; }
+  .btn { padding: 0.75rem 1.2rem; }
+  .site-header .wrap { gap: 0.6rem 1rem; }
+}

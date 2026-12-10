@@ -64,24 +64,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Karla:wght@400;600;700&family=Newsreader:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header">
   <div class="wrap">
-    <a class="wordmark" href="index.html">Gender <span>Harmony</span> Institute</a>
+    <a class="wordmark" href="/">Gender <span>Harmony</span> Institute</a>
     <nav class="primary" aria-label="Main">
-      <a href="parents.html">Parents</a>
-      <a href="individuals.html">Individuals</a>
-      <a href="detransition.html">Detransition</a>
-      <a href="advocates.html">Advocates</a>
-      <a href="therapists.html">Therapists</a>
-      <a href="about.html">About</a>
-      <a href="faq.html">FAQ</a>
-      <a href="donate.html">Donate</a>
+      <a href="/parents">Parents</a>
+      <a href="/individuals">Individuals</a>
+      <a href="/detransition">Detransition</a>
+      <a href="/therapists">Therapists</a>
+      <a href="/about">About</a>
+      <a href="/resources">Resources</a>
     </nav>
-    <a class="nav-cta" href="mailto:info@genderharmony.institute">Email us</a>
+    <a class="nav-cta" href="/contact">Get started</a>
   </div>
 </header>
 <main id="main">
@@ -97,6 +95,7 @@
 <section class="band">
   <div class="wrap">
     <h2>Send us a message</h2>
+    <p class="hint">Are you a therapist interested in the network? Use the <a href="/therapists">join form</a> instead; it asks the right questions.</p>
     <form class="contact-form" action="/api/contact" method="POST">
       <!-- Bot checks, read by functions/api/contact.js: _honey must stay empty; _ts is the render time set by the script below. -->
       <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -125,7 +124,7 @@
       <textarea id="message" name="message" rows="6" required></textarea>
 
       <button class="btn" type="submit">Send message</button>
-      <p class="hint">By sending, you agree to our <a href="privacy.html">Privacy Policy</a>. Please don&rsquo;t include medical records or detailed health history.</p>
+      <p class="hint">By sending, you agree to our <a href="/privacy">Privacy Policy</a>. Please don&rsquo;t include medical records or detailed health history.</p>
       <noscript><p class="hint">This form needs JavaScript to send. If it is turned off, please email us at <a href="mailto:info@genderharmony.institute">info@genderharmony.institute</a> instead.</p></noscript>
     </form>
   </div>
@@ -150,25 +149,25 @@
   <div class="wrap">
     <div class="cols">
       <div class="crisis">
-        <p><strong>If you or someone you love is in immediate crisis,</strong> please don't wait for an email reply. In the US, call or text <a href="tel:988">988</a>, or contact your local emergency number.</p>
+        <p><strong>If you or someone you love is in immediate crisis,</strong> please don&rsquo;t wait for a reply from us. In the US, call or text <a href="tel:988">988</a>, or contact your local emergency number. We are a referral service, not a crisis line.</p>
       </div>
-      <div>
-        <!--email_off--><p><a href="mailto:info@genderharmony.institute">info@genderharmony.institute</a></p><!--/email_off-->
+      <div class="foot-main">
+        <!--email_off--><p class="foot-contact"><a href="mailto:info@genderharmony.institute">info@genderharmony.institute</a><br>Gender Harmony Institute, PO Box 17227, Salt Lake City, UT 84117</p><!--/email_off-->
         <nav aria-label="Footer">
-          <a href="parents.html">Parents</a>
-          <a href="individuals.html">Individuals</a>
-          <a href="detransition.html">Detransition</a>
-          <a href="advocates.html">Advocates</a>
-          <a href="therapists.html">For therapists</a>
-          <a href="faq.html">FAQ</a>
-          <a href="donate.html">Donate</a>
-          <a href="contact.html">Contact</a>
-          <a href="resources.html">Resources</a>
-          <a href="privacy.html">Privacy</a>
+          <a href="/parents">Parents</a>
+          <a href="/individuals">Individuals</a>
+          <a href="/detransition">Detransition</a>
+          <a href="/advocates">Friends &amp; advocates</a>
+          <a href="/therapists">For therapists</a>
+          <a href="/faq">FAQ</a>
+          <a href="/resources">Resources</a>
+          <a href="/donate">Donate</a>
+          <a href="/contact">Contact</a>
+          <a href="/privacy">Privacy</a>
         </nav>
       </div>
     </div>
-    <p class="fine">&copy; 2026 Gender Harmony Institute, a nonprofit organization. We are a coordination and referral service; therapy is provided by independent licensed clinicians. Support is offered nationwide by telehealth.</p>
+    <p class="fine">&copy; 2026 Gender Harmony Institute, a nonprofit organization. EIN 92-3827527. We are a coordination and referral service; therapy is provided by independent licensed clinicians. Our intake conversation and coordination are free; support is offered nationwide by telehealth.</p>
   </div>
 </footer>
 </body>
