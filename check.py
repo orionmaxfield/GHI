@@ -9,8 +9,11 @@ docs/TITLE-PROPOSALS.md lists every page's live title exactly and keeps each pro
 under 60 characters; and a small accessibility pass: html lang, one h1, a skip link to
 <main id="main">, every <img> has alt, every inline <svg> is aria-hidden or labelled, every
 link has text, every visible form field has a <label for>.
+Intake: the contact form posts to /api/contact (or, after a rollback, to FormSubmit), carries the
+_honey and _ts bot fields, and the Pages Function + its reply template exist; if node is on PATH
+the function's node:test suite must pass too.
 Run: python3 check.py  (exit 1 on problems)."""
-import glob, html, json, os, re, sys
+import glob, html, json, os, re, shutil, subprocess, sys
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 sitemap = open("sitemap.xml", encoding="utf-8").read()
 problems = 0
@@ -110,6 +113,30 @@ else:
     for page in rows:
         if page not in live_titles: fail(tp, f"row for {page}, which does not exist")
 
+# --- intake pipeline: contact form + Pages Function ---
+contact = open("contact.html", encoding="utf-8").read()
+form = re.search(r'<form class="contact-form"[^>]*>(.*?)</form>', contact, re.S)
+if not form: fail("contact.html", "contact form not found")
+else:
+    action = attr(form.group(0).split(">", 1)[0] + ">", "action")
+    if action not in ("/api/contact", "https://formsubmit.co/info@genderharmony.institute"):
+        fail("contact.html", f"unexpected form action {action!r}")
+    for field in ("name", "email", "support_for", "state", "message", "_honey"):
+        if not re.search(rf'<(?:input|select|textarea)\b[^>]*\sname="{field}"', form.group(1)):
+            fail("contact.html", f"form field {field} missing (functions/api/contact.js expects it)")
+    if action == "/api/contact":
+        if not re.search(r'<input type="hidden" name="_ts" id="form-ts"', form.group(1)): fail("contact.html", "_ts field missing")
+        if "getElementById('form-ts')" not in contact: fail("contact.html", "script that stamps _ts missing")
+        for f in ("functions/api/contact.js", "functions/templates/intake-reply.js", "functions/api/contact.test.mjs", "docs/INTAKE-SETUP.md"):
+            if not os.path.isfile(f): fail(f, "missing")
+node_tests = "skipped (node not on PATH)"
+if shutil.which("node") and os.path.isfile("functions/api/contact.test.mjs"):
+    r = subprocess.run(["node", "--test", "functions/"], capture_output=True, text=True)
+    m = re.search(r"^ℹ pass (\d+)$", r.stdout, re.M); fails = re.search(r"^ℹ fail (\d+)$", r.stdout, re.M)
+    if r.returncode != 0 or not fails or fails.group(1) != "0":
+        fail("functions/", "node --test failed:\n" + r.stdout[-1500:] + r.stderr[-1500:])
+    node_tests = f"{m.group(1) if m else '?'} passed"
+
 print(f"{len(glob.glob('*.html'))} pages checked, {len(pairs)} FAQ Q/A pairs verified, "
-      f"{len(live_titles)} title proposals checked, {problems} problem(s)")
+      f"{len(live_titles)} title proposals checked, intake tests {node_tests}, {problems} problem(s)")
 sys.exit(1 if problems else 0)
