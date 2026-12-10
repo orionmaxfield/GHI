@@ -97,11 +97,10 @@
 <section class="band">
   <div class="wrap">
     <h2>Send us a message</h2>
-    <form class="contact-form" action="https://formsubmit.co/info@genderharmony.institute" method="POST">
-      <input type="hidden" name="_subject" value="New inquiry from the GHI website">
-      <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="_next" id="next-url" value="https://genderharmony.institute/thanks.html">
+    <form class="contact-form" action="/api/contact" method="POST">
+      <!-- Bot checks, read by functions/api/contact.js: _honey must stay empty; _ts is the render time set by the script below. -->
       <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <input type="hidden" name="_ts" id="form-ts" value="">
 
       <label for="name">Your name</label>
       <input id="name" name="name" type="text" autocomplete="name" required>
@@ -127,6 +126,7 @@
 
       <button class="btn" type="submit">Send message</button>
       <p class="hint">By sending, you agree to our <a href="privacy.html">Privacy Policy</a>. Please don&rsquo;t include medical records or detailed health history.</p>
+      <noscript><p class="hint">This form needs JavaScript to send. If it is turned off, please email us at <a href="mailto:info@genderharmony.institute">info@genderharmony.institute</a> instead.</p></noscript>
     </form>
   </div>
 </section>
@@ -141,8 +141,8 @@
 </section>
 
 <script>
-  // Send people back to this same site after submitting (works on preview links too)
-  document.getElementById('next-url').value = location.origin + '/thanks.html';
+  // Stamp when the form was rendered; /api/contact drops submissions that arrive under 2 s later (bots).
+  document.getElementById('form-ts').value = String(Date.now());
 </script>
 
 </main>
