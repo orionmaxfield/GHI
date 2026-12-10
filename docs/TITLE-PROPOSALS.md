@@ -17,7 +17,11 @@ Each proposed title is under 60 characters and leads with a phrase a parent or c
 | about.html | About — Gender Harmony Institute | About GHI: a Nonprofit Gender Dysphoria Referral Service | nonprofit gender dysphoria referral service |
 | how-it-works.html | How It Works: Free Intake, Then a Therapist Match — GHI | How It Works: Free Intake, Then a Therapist Match — GHI | how does therapist matching work (new page, Dec 2026) |
 | faq.html | FAQ — Gender Harmony Institute | Gender Dysphoria Therapy FAQ: Cost, Timing, Matching — GHI | gender dysphoria therapy cost / how long |
-| resources.html | Resources — Gender Harmony Institute | Gender Dysphoria & Detransition Resources — GHI | gender dysphoria resources for parents; detransition resources |
+| resources.html | Gender Dysphoria & Detransition Resources — GHI | Gender Dysphoria & Detransition Resources — GHI | gender dysphoria resources for parents; detransition resources |
+| resources/teen-questioning-gender-what-to-do-this-week.html | My Teen Is Questioning Their Gender: What to Do This Week | My Teen Is Questioning Their Gender: What to Do This Week | my teen says they're transgender what do I do (article) |
+| resources/find-a-therapist-who-respects-your-faith-and-your-child.html | Finding a Therapist Who Respects Your Faith and Your Child | Finding a Therapist Who Respects Your Faith and Your Child | therapist who respects my faith / values, gender (article) |
+| resources/why-your-therapist-must-be-licensed-in-your-state.html | Why Your Therapist Must Be Licensed in Your State — GHI | Why Your Therapist Must Be Licensed in Your State — GHI | telehealth therapist licensed in my state (article) |
+| resources/will-you-take-my-side-middle-ground-therapy.html | Will You Take My Side? A Middle Ground in Therapy — GHI | Will You Take My Side? A Middle Ground in Therapy — GHI | therapist who won't take sides / neutral therapist gender (article) |
 | contact.html | Contact — Gender Harmony Institute | Contact GHI — Free Intake Call, Gender Dysphoria Therapist | contact gender dysphoria therapist referral |
 | donate.html | Donate — Gender Harmony Institute | Donate — Nonprofit Helping Families with Gender Dysphoria | donate nonprofit gender dysphoria families |
 | privacy.html | Privacy Policy — Gender Harmony Institute | Privacy Policy — Gender Harmony Institute | (none; keep as is) |
