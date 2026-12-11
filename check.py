@@ -8,8 +8,8 @@ Also: faq.html carries a FAQPage JSON-LD whose questions and answers match the p
 word for word; llms.txt exists and names every sitemap URL plus the contact email;
 docs/TITLE-PROPOSALS.md lists every page's live title exactly (the Current column is what the
 branch serves) and keeps each proposed title under 60 characters; and a small accessibility pass: html lang, one h1, a skip link to
-<main id="main">, every <img> has alt, every inline <svg> is aria-hidden or labelled, every
-link has text, every visible form field has a <label for>.
+<main id="main">, breadcrumbs inside <nav aria-label="Breadcrumb">, every <img> has alt, every inline <svg>
+is aria-hidden or labelled, every link has text, every visible form field has a <label for>.
 Intake: the contact form posts to /api/contact (or, after a rollback, to FormSubmit), carries the
 _honey and _ts bot fields, and the Pages Function + its reply template exist; the therapists.html
 "Join the network" form posts to the same function with hidden form_type=therapist and all the
@@ -82,6 +82,7 @@ for page in PAGES:
     if not re.search(r'<html[^>]*\slang="[a-zA-Z-]+"', h): fail(page, "<html> has no lang")
     if h.count("<h1") != 1: fail(page, f"{h.count('<h1')} <h1> tags (want exactly 1)")
     if not re.search(r'<a class="skip-link" href="#main">[^<]+</a>', h): fail(page, "skip link missing")
+    if h.count('class="breadcrumb"') != h.count('<nav aria-label="Breadcrumb"><p class="breadcrumb">'): fail(page, 'breadcrumb must be wrapped in <nav aria-label="Breadcrumb">')
     if '<main id="main">' not in h: fail(page, '<main id="main"> missing (skip-link target)')
     for tag in re.findall(r"<img\b[^>]*>", h):
         if attr(tag, "alt") is None: fail(page, f"<img> without alt: {tag[:60]}")
