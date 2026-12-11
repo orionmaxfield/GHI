@@ -158,3 +158,7 @@
 # `python3 check.py --bump-css` rewrites it), so the file itself can be cached for a year.
 /styles.css
   Cache-Control: public, max-age=31536000, immutable
+
+# og-image.png is fetched by social and search crawlers, never by the pages themselves
+/og-image.png
+  Cache-Control: public, max-age=86400
