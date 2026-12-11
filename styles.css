@@ -53,6 +53,8 @@ a:focus-visible, button:focus-visible {
   outline-offset: 2px;
   border-radius: 2px;
 }
+/* On the dark footer and the deep band the honey ring is 2.0-2.5:1 (WCAG 1.4.11 wants 3:1); paper is 9.8:1 and 10.2:1 */
+footer :focus-visible, section.deep :focus-visible { outline-color: var(--paper); }
 
 .wrap { max-width: var(--max); margin: 0 auto; padding: 0 1.25rem; }
 
