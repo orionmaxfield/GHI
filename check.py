@@ -14,10 +14,18 @@ Intake: the contact form posts to /api/contact (or, after a rollback, to FormSub
 _honey and _ts bot fields, and the Pages Function + its reply template exist; the therapists.html
 "Join the network" form posts to the same function with hidden form_type=therapist and all the
 fields contact.js reads; if node is on PATH the function's node:test suite must pass too.
-Every button (.btn, .nav-cta) points at a page, never at mailto:.
+Every button (.btn, .nav-cta) points at a page, never at mailto:. Every page links the stylesheet as
+/styles.css?v=<first 8 hex of its sha256> (it is cached for a year by _headers); `--bump-css` rewrites that.
 Run: python3 check.py  (exit 1 on problems)."""
-import glob, html, json, os, re, shutil, subprocess, sys
+import glob, hashlib, html, json, os, re, shutil, subprocess, sys
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
+# styles.css is cached for a year (_headers), so every page must link it as /styles.css?v=<first 8 hex of its sha256>.
+CSS_V = hashlib.sha256(open("styles.css", "rb").read()).hexdigest()[:8]
+if "--bump-css" in sys.argv:  # after editing styles.css: rewrite the version on every page, then check as usual
+    for _p in glob.glob("*.html") + glob.glob("resources/*.html"):
+        _h = open(_p, encoding="utf-8").read()
+        _h2 = re.sub(r'href="/styles\.css(?:\?v=[0-9a-f]+)?"', f'href="/styles.css?v={CSS_V}"', _h)
+        if _h2 != _h: open(_p, "w", encoding="utf-8").write(_h2); print(f"bumped {_p}")
 sitemap = open("sitemap.xml", encoding="utf-8").read()
 problems = 0
 def fail(page, msg):
@@ -81,6 +89,8 @@ for page in PAGES:
     # --- accessibility ---
     if not re.search(r'<html[^>]*\slang="[a-zA-Z-]+"', h): fail(page, "<html> has no lang")
     if h.count("<h1") != 1: fail(page, f"{h.count('<h1')} <h1> tags (want exactly 1)")
+    if h.count(f'<link rel="stylesheet" href="/styles.css?v={CSS_V}">') != 1:
+        fail(page, f"stylesheet link must be /styles.css?v={CSS_V} (styles.css changed? run: python3 check.py --bump-css)")
     if not re.search(r'<a class="skip-link" href="#main">[^<]+</a>', h): fail(page, "skip link missing")
     if h.count('class="breadcrumb"') != h.count('<nav aria-label="Breadcrumb"><p class="breadcrumb">'): fail(page, 'breadcrumb must be wrapped in <nav aria-label="Breadcrumb">')
     if '<main id="main">' not in h: fail(page, '<main id="main"> missing (skip-link target)')
