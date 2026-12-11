@@ -203,7 +203,7 @@ footer .fine { margin-top: 1.8rem; color: #A8B8A6; font-size: 0.85rem; }
 .contact-form .hint, p.hint { font-weight: 400; font-size: 0.9rem; color: #4E5F5A; }
 .contact-form input, .contact-form select, .contact-form textarea {
   font: inherit; color: var(--ink); background: #fff;
-  border: 1px solid var(--rule); border-radius: 6px;
+  border: 1px solid var(--dusk); border-radius: 6px; /* dusk is 3.3:1 on the white field (WCAG 1.4.11); --rule was 1.5:1 */
   padding: 0.6rem 0.75rem; width: 100%;
 }
 .contact-form input:focus, .contact-form select:focus, .contact-form textarea:focus {
