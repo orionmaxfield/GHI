@@ -171,6 +171,7 @@ summary {
   padding: 0.7rem 0;
   list-style-position: outside;
 }
+summary > h2 { display: inline; font: inherit; letter-spacing: inherit; color: inherit; margin: 0; } /* FAQ questions are headings for screen-reader navigation; drawn exactly as the summary text */
 summary:hover { color: var(--pine); }
 details[open] summary { color: var(--pine); }
 details p, details ul { padding-right: 0.5rem; }
