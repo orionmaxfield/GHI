@@ -1,7 +1,7 @@
 // Run: node --test            (from the repo root; node 22+)
 import test, { beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { onRequestPost, resetRateLimitForTests } from "./contact.js";
+import { onRequestPost, onRequestGet, onRequestHead, resetRateLimitForTests } from "./contact.js";
 
 const ENV = { RESEND_API_KEY: "re_test_key", NOTIFY_TO: "intake@example.org" };
 
@@ -169,6 +169,19 @@ test("rate limit: 6th submission from one IP in the window gets 429; other IPs u
 
   const other = await onRequestPost({ request: request(submission(), { ip: "198.51.100.9" }), env: ENV });
   assert.equal(other.status, 303);
+});
+
+test("GET and HEAD: 405 with Allow: POST, no caching, nothing sent", async () => {
+  const get = await onRequestGet({ request: new Request("https://preview.example.pages.dev/api/contact"), env: ENV });
+  assert.equal(get.status, 405);
+  assert.equal(get.headers.get("Allow"), "POST");
+  assert.equal(get.headers.get("Cache-Control"), "no-store");
+  assert.match(await get.text(), /\/contact/);
+  const head = await onRequestHead({ request: new Request("https://preview.example.pages.dev/api/contact", { method: "HEAD" }), env: ENV });
+  assert.equal(head.status, 405);
+  assert.equal(head.headers.get("Allow"), "POST");
+  assert.equal(await head.text(), "");
+  assert.equal(calls.length, 0);
 });
 
 test("unreadable body: 400", async () => {

@@ -269,6 +269,16 @@ async function deliverViaFormSubmit(fields, request, type = FORM_TYPES.intake) {
 }
 
 // ---------------------------------------------------------------- handler
+// GET and HEAD used to fall through to the static 404 page (8.4 KB of HTML, status 404). A plain 405 with
+// Allow: POST is the honest answer for a browser that lands here, a link checker or an uptime probe.
+const METHOD_NOT_ALLOWED = { status: 405, headers: { Allow: "POST", "Cache-Control": "no-store", "Content-Type": "text/plain; charset=utf-8" } };
+export function onRequestGet() {
+  return new Response("This address only accepts the form. The form is at /contact.\n", METHOD_NOT_ALLOWED);
+}
+export function onRequestHead() {
+  return new Response(null, METHOD_NOT_ALLOWED);
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
 
